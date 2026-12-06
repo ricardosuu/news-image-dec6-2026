@@ -18,6 +18,18 @@ const dst = join(outDir, 'entry.png');
 checkPicture(src);
 mkdirSync(outDir, { recursive: true });
 copyFileSync(src, dst);
+verifyCopy(src, dst);
+
+// After the copy, confirm the output is byte-for-byte the source: a
+// partial or stale copy would silently break the "runs twice, same bytes"
+// rule, so check it here and fail loudly instead of passing a bad file.
+function verifyCopy(from: URL, to: string): void {
+  const a = readFileSync(from);
+  const b = readFileSync(to);
+  if (a.length !== b.length || !a.equals(b)) {
+    throw new Error(`main.ts: output ${to} does not match entry.png`);
+  }
+}
 
 // ---- local gate preview: warn on stderr when entry.png breaks a limit ----
 // The real gate runs on the server; this only mirrors its size rules so a
